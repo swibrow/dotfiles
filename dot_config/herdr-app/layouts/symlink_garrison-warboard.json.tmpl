@@ -1,0 +1,3 @@
+{{- /* garrison's herdr-app UI lives in its repo; link it only where that clone exists */ -}}
+{{- $target := joinPath .chezmoi.homeDir "dev/swibrow/garrison/packages/commandtable/herdr/layouts/garrison-warboard.json" -}}
+{{- if stat $target }}{{ $target }}{{ end -}}

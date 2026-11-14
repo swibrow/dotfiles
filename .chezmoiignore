@@ -28,6 +28,11 @@ omarchy/**
 # into gh/ so `gh alias set` and `gh config set` land in the repo.
 gh/**
 
+# The Herdr app rewrites settings.json from its settings screen and owns most
+# of ~/.config/herdr-app - only settings, keys and the custom theme are
+# symlinks into herdr-app/, so those writes land in the repo.
+herdr-app/**
+
 # Docs & CI
 docs/**
 mkdocs.yml
@@ -45,6 +50,7 @@ site/**
 .config/homebrew/Brewfile.macos
 .config/sesh/**
 .config/karabiner/**
+.config/herdr-app/keys.json
 .finicky.js
 Library/LaunchAgents/**
 .local/bin/keychain-secret
