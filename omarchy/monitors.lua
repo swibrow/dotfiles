@@ -18,3 +18,6 @@ hl.monitor({ output = "HDMI-A-1", mode = "3840x2160@60", position = "0x0", scale
 
 -- VNC display (KubeVirt) is off; the TV on the passed-through 3090 Ti is the only screen.
 hl.monitor({ output = "Virtual-1", disabled = true })
+
+-- Gigabyte GO27Q24G on the same port: native panel resolution is 2560x1440.
+hl.monitor({ output = "desc:GIGA-BYTE TECHNOLOGY CO. LTD. GO27Q24G 26162F001472", mode = "2560x1440@240", position = "0x0", scale = 1 })
