@@ -1,0 +1,11 @@
+{{ if eq .profile "osx" -}}
+#!/bin/bash
+set -euo pipefail
+
+# Without the floating thumbnail, a screenshot is written straight to the folder
+# instead of a TCC-protected temp dir that terminals and agents cannot read.
+mkdir -p "${HOME}/Screenshots"
+defaults write com.apple.screencapture location "${HOME}/Screenshots"
+defaults write com.apple.screencapture show-thumbnail -bool false
+killall SystemUIServer || true
+{{ end -}}
