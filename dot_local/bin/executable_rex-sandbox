@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Runs this Rex session inside an agent-sandbox pod: claims one from the claude
+# warm pool (home-ops herdr-sandbox/claude), execs the session script and
+# deletes the claim when claude exits or the session is closed. The claim is
+# named after the Rex session, so a session Rex restores reattaches to it.
+set -euo pipefail
+
+ns=herdr-sandbox
+pool=claude
+ttl_hours=12
+
+# Terminals started by the Rex server don't inherit the pod's service env, so
+# point kubectl at the in-cluster API; it reads the mounted token itself.
+export KUBERNETES_SERVICE_HOST=kubernetes.default.svc KUBERNETES_SERVICE_PORT=443
+k() { kubectl -n "$ns" "$@"; }
+
+session=$(rex whoami --json | jq -er .session_id)
+claim="rex-${session#session:}"
+
+delete_claim() { k delete sandboxclaims.extensions.agents.x-k8s.io "$claim" --ignore-not-found --wait=false >/dev/null; }
+
+if k get sandboxclaims.extensions.agents.x-k8s.io "$claim" >/dev/null 2>&1; then
+  repo=$(k get sandboxclaims.extensions.agents.x-k8s.io "$claim" -o jsonpath='{.metadata.annotations.rex\.wibrow\.dev/repo}')
+  ref=$(k get sandboxclaims.extensions.agents.x-k8s.io "$claim" -o jsonpath='{.metadata.annotations.rex\.wibrow\.dev/ref}')
+else
+  repo=${1:-} ref=${2:-}
+  [[ -n $repo ]] || read -rep 'repo (owner/name): ' repo
+  [[ $repo == */* ]] || { echo "expected owner/name, got '$repo'"; read -rsn1; exit 1; }
+  k create -f - >/dev/null <<YAML
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxClaim
+metadata:
+  name: $claim
+  labels:
+    app.kubernetes.io/managed-by: rex-sandbox
+  annotations:
+    rex.wibrow.dev/repo: "$repo"
+    rex.wibrow.dev/ref: "$ref"
+spec:
+  warmPoolRef:
+    name: $pool
+  lifecycle:
+    shutdownPolicy: Delete
+    shutdownTime: "$(date -u -d "+${ttl_hours} hours" +%Y-%m-%dT%H:%M:%SZ)"
+YAML
+  echo "claimed $ns/$claim for $repo${ref:+@$ref}"
+fi
+
+rex session rename "$session" "${repo#*/}" >/dev/null 2>&1 || true
+trap 'delete_claim; exit 129' HUP
+
+ready_pod() {
+  local sandbox selector
+  sandbox=$(k get sandboxclaims.extensions.agents.x-k8s.io "$claim" -o jsonpath='{.status.sandbox.name}')
+  [[ -n $sandbox ]] || return 0
+  selector=$(k get sandboxes.agents.x-k8s.io "$sandbox" -o jsonpath='{.status.selector}' 2>/dev/null)
+  [[ -n $selector ]] || return 0
+  k get pods -l "$selector" -o json | jq -r 'first(.items[]
+    | select(.status.phase == "Running" and .metadata.deletionTimestamp == null)
+    | select(any(.status.conditions[]?; .type == "Ready" and .status == "True"))
+    | .metadata.name) // empty'
+}
+
+while :; do
+  printf 'waiting for sandbox pod...'
+  until pod=$(ready_pod) && [[ -n $pod ]]; do sleep 1; done
+  printf '\r\033[K'
+
+  code=0
+  k exec -it "$pod" -c sandbox -- bash -c "$(<"$HOME/.local/share/rex-sandbox/session.sh")" session.sh "$repo" "$ref" || code=$?
+
+  case $code in
+    0) delete_claim; exit 0 ;;
+    3) echo "detached; sandbox $claim kept until its TTL. Rerun rex-sandbox in this session to reattach."
+       read -rsn1; exit 0 ;;
+  esac
+  read -rp "session ended (exit $code). reconnect? [Y/n] " answer
+  [[ $answer == [nN]* ]] && { delete_claim; exit 0; }
+done

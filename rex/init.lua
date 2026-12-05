@@ -34,17 +34,23 @@ local home_host = "pitower-rex"
 
 -- rex.server only knows hosts the client was connected to when the action
 -- started, so the first press connects and the next one creates the session.
-rex.action{ name = "new_session", title = "New session on " .. home_host, run = function(ctx)
-  local ok, server = pcall(rex.server, home_host)
-  if not ok then
-    rex.client.queue("client.host.connect", { host = home_host })
-    return
+local function home_session(options)
+  return function()
+    local ok, server = pcall(rex.server, home_host)
+    if not ok then
+      rex.client.queue("client.host.connect", { host = home_host })
+      return
+    end
+    local created = server.call("session.create", {
+      initial_windows = { { layout = rex.layout.block{ flavor = shell, options = options } } },
+    })
+    rex.invoke("session.select", { session_id = created.session_id })
   end
-  local created = server.call("session.create", {
-    initial_windows = { { layout = rex.layout.block{ flavor = shell } } },
-  })
-  rex.invoke("session.select", { session_id = created.session_id })
-end }
+end
+
+rex.action{ name = "new_session", title = "New session on " .. home_host, run = home_session() }
+rex.action{ name = "sandbox_session", title = "New session in an agent-sandbox pod",
+  run = home_session{ command = { "rex-sandbox" } } }
 
 rex.action{ name = "claude_right", title = "Claude in split right", run = claude_split("horizontal", "after") }
 rex.action{ name = "claude_down", title = "Claude in split below", run = claude_split("vertical", "after") }
@@ -84,3 +90,4 @@ rex.bind("ctrl+space>u", "urls")
 rex.bind("ctrl+space>.", "rename_session")
 rex.bind("cmd+n", "new_session")
 rex.bind("ctrl+space>n", "new_session")
+rex.bind("ctrl+space>shift+n", "sandbox_session")
