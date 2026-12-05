@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+# Start a Rex session at a directory, labelled with its basename, and show it.
+dir=${1:A}
+session=$(rex new "${dir:t}" -c "$dir" --json | jq -r '.session_id // .session.session_id')
+rex do session.select session_id="$session" 2>/dev/null \
+  || { print -u2 -- "created ${dir:t}; turn on Remote Control in Rex Settings > General to switch to it automatically"; read -rs -k1; }

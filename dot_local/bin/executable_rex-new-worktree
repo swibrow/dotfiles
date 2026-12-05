@@ -1,0 +1,30 @@
+#!/usr/bin/env zsh
+# New worktree as a sibling of the repo (<repo>.<branch-slug>), opened as its
+# own Rex session.
+source "$HOME/.zprofile"
+
+cwd=${1:-$PWD}
+
+if ! common=$(git -C "$cwd" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+  print -u2 -- "not inside a git work tree: $cwd"
+  read -rs -k1
+  exit 1
+fi
+# common dir is the *main* repo's .git even from a linked worktree, so nested
+# worktrees stay siblings of the repo rather than chaining <repo>.a.b
+repo="${common:h}"
+
+branch=""
+vared -p 'new worktree branch: ' branch
+[[ -n "$branch" ]] || exit 0
+
+target="${repo}.${branch//\//-}"
+
+if git -C "$repo" show-ref --verify --quiet "refs/heads/$branch" \
+  || git -C "$repo" show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+  out=$(git -C "$repo" worktree add "$target" "$branch" 2>&1)
+else
+  out=$(git -C "$repo" worktree add -b "$branch" "$target" 2>&1)
+fi || { print -u2 -- "$out"; read -rs -k1; exit 1; }
+
+exec rex-open-session "$target"

@@ -1,0 +1,37 @@
+#!/usr/bin/env zsh
+# fzf over URLs in a pane's scrollback (newest first), open the picks.
+source "$HOME/.zprofile"
+
+block=$1
+
+if [[ $OSTYPE == darwin* ]]; then
+  reverse=(tail -r) copy='pbcopy'
+else
+  # OSC 52 lets the Rex app set the clipboard on the machine you sit at.
+  reverse=(tac) copy='printf "\e]52;c;%s\a" "$(base64 | tr -d "\n")" > /dev/tty'
+fi
+
+urls=$(rex capture -b "$block" --unwrap \
+  | rg -o 'https?://[^\s<>"'"'"'`|\\]+' \
+  | sed -E 's/[].,;:!?)]+$//' \
+  | $reverse \
+  | awk '!seen[$0]++')
+
+if [[ -z "$urls" ]]; then
+  echo "no URLs in this pane"
+  sleep 1
+  exit 0
+fi
+
+picked=$(printf '%s\n' "$urls" | fzf --multi --prompt 'url> ' --header 'enter: open  tab: multi-select  ctrl-y: copy' \
+  --bind "ctrl-y:execute-silent(printf '%s' {} | $copy)+abort") || exit 0
+
+for url in ${(f)picked}; do
+  # browser-open picks a Chrome profile from the cwd; rex open reaches the
+  # Mac from a remote server.
+  if [[ $OSTYPE == darwin* ]] && (( $+commands[browser-open] )); then
+    browser-open "$url"
+  else
+    rex open "$url"
+  fi
+done

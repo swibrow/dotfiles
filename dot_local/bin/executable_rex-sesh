@@ -1,0 +1,78 @@
+#!/usr/bin/env zsh
+# sesh-style picker for Rex: fzf over open sessions, zoxide directories and
+# uncloned GitHub repos. Selecting a session switches to it; selecting a
+# directory (or typing a query with no match) starts a session there;
+# selecting a repo clones it to ~/dev/<owner>/<repo> first.
+source "$HOME/.zprofile"
+
+list_lines() {
+  rex ls --json | jq -r '.sessions[] | [.session_id, .label] | @tsv' \
+    | while IFS=$'\t' read -r id label; do
+        printf 'session\t%s\t\e[32m●\e[0m %s (open)\n' "$id" "$label"
+      done
+
+  zoxide_dirs=("${(@f)$(zoxide query -l)}")
+  typeset -A known_dirs
+  for p in $zoxide_dirs; do
+    known_dirs[$p]=1
+    printf 'dir\t%s\t\e[36m▸\e[0m %s\n' "$p" "${p/#$HOME/~}"
+  done
+
+  # repo list cached by `just -g gh repo refresh`; skipped when absent rather
+  # than fetching it here, which takes ~30s
+  repo_cache="${XDG_CACHE_HOME:-$HOME/.cache}/just/github-repos"
+  [[ -s "$repo_cache" ]] && grep -v $'\tarchived$' "$repo_cache" | while IFS= read -r repo; do
+    owner="${repo%%/*}"; name="${repo#*/}"
+    dir="$HOME/dev/${owner:l}/$name"
+    if [[ ! -d "$dir" ]]; then
+      printf 'repo\t%s\t\e[35m⇣\e[0m %s (clone)\n' "$repo" "$repo"
+    elif (( ! ${+known_dirs[$dir]} )); then
+      printf 'dir\t%s\t\e[36m▸\e[0m %s\n' "$dir" "${dir/#$HOME/~}"
+    fi
+  done
+}
+
+[[ "$1" == --list ]] && { list_lines; exit 0; }
+
+result=$(list_lines | fzf \
+  --print-query --expect ctrl-t \
+  --ansi --delimiter '\t' --with-nth 3 \
+  --border-label ' session ' --prompt '> ' \
+  --header-first \
+  --header $'enter: switch to session / start new at dir / clone repo\nctrl-t: new worktree from selection · ctrl-r: refresh repo list from GitHub' \
+  --bind "ctrl-r:change-border-label( refreshing repo list... )+reload-sync(just -g gh repo refresh >/dev/null 2>&1; ${(q)0:A} --list)" \
+  --bind "load:change-border-label( session )" \
+  --preview 'case {1} in session) rex session inspect {2} ;; repo) gh repo view {2} ;; *) eza -1 --color=always --icons=auto {2} 2>/dev/null || ls -1 {2} ;; esac' \
+  --preview-window 'right:55%')
+
+query=$(printf '%s\n' "$result" | sed -n 1p)
+key=$(printf '%s\n' "$result" | sed -n 2p)
+selected=$(printf '%s\n' "$result" | sed -n 3p)
+
+if [[ -n "$selected" ]]; then
+  type=$(printf '%s' "$selected" | cut -f1)
+  value=$(printf '%s' "$selected" | cut -f2)
+  case $type in
+    session)
+      [[ "$key" == ctrl-t ]] && { print -u2 'ctrl-t needs a directory or repo, not a session'; read -rs -k1; exit 1; }
+      rex do session.select session_id="$value" \
+        || { print -u2 'turn on Remote Control in Rex Settings > General to switch sessions from here'; read -rs -k1; exit 1; }
+      exit 0 ;;
+    repo)
+      owner="${value%%/*}"; name="${value#*/}"
+      dir="$HOME/dev/${owner:l}/$name"
+      [[ -d "$dir" ]] || gh repo clone "$value" "$dir" || { read -rs -k1 '?clone failed, press any key'; exit 1; } ;;
+    *) dir="$value" ;;
+  esac
+elif [[ -n "$query" ]]; then
+  dir="$query"
+else
+  exit 0
+fi
+
+dir="${dir/#\~/$HOME}"
+[[ -d "$dir" ]] || exit 0
+
+[[ "$key" == ctrl-t ]] && exec rex-new-worktree "$dir"
+
+exec rex-open-session "$dir"

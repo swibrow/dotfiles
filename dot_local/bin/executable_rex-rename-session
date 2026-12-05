@@ -1,0 +1,9 @@
+#!/usr/bin/env zsh
+source "$HOME/.zprofile"
+
+session=$1 cwd=${2:-$PWD}
+default=${cwd:t}
+name=$default
+# vared gives the popup full ZLE line editing; read has none.
+vared -p 'rename session to: ' name
+rex session rename "$session" "${name:-$default}"

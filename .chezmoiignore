@@ -33,6 +33,9 @@ gh/**
 # symlinks into herdr-app/, so those writes land in the repo.
 herdr-app/**
 
+# ~/.config/rex/init.lua is a symlink into rex/ so edits land in the repo.
+rex/**
+
 # Docs & CI
 docs/**
 mkdocs.yml
@@ -55,6 +58,7 @@ site/**
 Library/LaunchAgents/**
 .local/bin/keychain-secret
 .local/bin/keyfreq.swift
+.local/bin/rex
 {{ end }}
 
 # omarchy desktop (the arch profile)
