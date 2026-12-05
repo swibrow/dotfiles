@@ -30,6 +30,22 @@ local function popup(w, h, build)
   end
 end
 
+local home_host = "pitower-rex"
+
+-- rex.server only knows hosts the client was connected to when the action
+-- started, so the first press connects and the next one creates the session.
+rex.action{ name = "new_session", title = "New session on " .. home_host, run = function(ctx)
+  local ok, server = pcall(rex.server, home_host)
+  if not ok then
+    rex.client.queue("client.host.connect", { host = home_host })
+    return
+  end
+  local created = server.call("session.create", {
+    initial_windows = { { layout = rex.layout.block{ flavor = shell } } },
+  })
+  rex.invoke("session.select", { session_id = created.session_id })
+end }
+
 rex.action{ name = "claude_right", title = "Claude in split right", run = claude_split("horizontal", "after") }
 rex.action{ name = "claude_down", title = "Claude in split below", run = claude_split("vertical", "after") }
 rex.action{ name = "sesh", title = "Jump to session / start one at a directory",
@@ -66,3 +82,5 @@ rex.bind("ctrl+space>s", "sesh")
 rex.bind("ctrl+space>shift+g", "new_worktree")
 rex.bind("ctrl+space>u", "urls")
 rex.bind("ctrl+space>.", "rename_session")
+rex.bind("cmd+n", "new_session")
+rex.bind("ctrl+space>n", "new_session")
