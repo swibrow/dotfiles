@@ -17,6 +17,22 @@ k() { kubectl -n "$ns" "$@"; }
 session=$(rex whoami --json | jq -er .session_id)
 claim="rex-${session#session:}"
 
+# Same repo list as rex-sesh (cached by `just -g gh repo refresh`). A typed
+# owner/name with no match is taken as is.
+pick_repo() {
+  local cache=${XDG_CACHE_HOME:-$HOME/.cache}/just/github-repos list out rc=0
+  list="grep -v \$'\\tarchived\$' '$cache' 2>/dev/null || true"
+  out=$(bash -c "$list" | fzf \
+    --print-query --border-label ' sandbox repo ' --prompt '> ' \
+    --header-first \
+    --header $'enter: start claude on this repo in a sandbox pod\nctrl-r: refresh repo list from GitHub' \
+    --bind "ctrl-r:change-border-label( refreshing repo list... )+reload-sync(zsh -lc 'just -g gh repo refresh' >/dev/null 2>&1; $list)" \
+    --bind "load:change-border-label( sandbox repo )" \
+    --preview 'gh repo view {1}' --preview-window 'right:55%') || rc=$?
+  (( rc == 0 || rc == 1 )) || return 0
+  printf '%s\n' "$out" | tail -1 | cut -f1
+}
+
 delete_claim() { k delete sandboxclaims.extensions.agents.x-k8s.io "$claim" --ignore-not-found --wait=false >/dev/null; }
 
 if k get sandboxclaims.extensions.agents.x-k8s.io "$claim" >/dev/null 2>&1; then
@@ -24,7 +40,8 @@ if k get sandboxclaims.extensions.agents.x-k8s.io "$claim" >/dev/null 2>&1; then
   ref=$(k get sandboxclaims.extensions.agents.x-k8s.io "$claim" -o jsonpath='{.metadata.annotations.rex\.wibrow\.dev/ref}')
 else
   repo=${1:-} ref=${2:-}
-  [[ -n $repo ]] || read -rep 'repo (owner/name): ' repo
+  [[ -n $repo ]] || repo=$(pick_repo)
+  [[ -n $repo ]] || exit 0
   [[ $repo == */* ]] || { echo "expected owner/name, got '$repo'"; read -rsn1; exit 1; }
   k create -f - >/dev/null <<YAML
 apiVersion: extensions.agents.x-k8s.io/v1beta1
