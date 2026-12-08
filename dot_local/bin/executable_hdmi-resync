@@ -1,0 +1,18 @@
+#!/bin/bash
+# Hyprland only rebuilds an output's modes on a disconnect/connect, and a TV
+# changing its EDID (e.g. Input Signal Plus) sends no hotplug, so fake one.
+set -euo pipefail
+
+connector="/sys/class/drm/card1-${1:-HDMI-A-1}"
+
+hotplug() {
+  echo "change $(cat /proc/sys/kernel/random/uuid) HOTPLUG=1" | sudo tee /sys/class/drm/card1/uevent >/dev/null
+}
+
+echo off | sudo tee "$connector/status" >/dev/null
+hotplug
+sleep 2
+echo detect | sudo tee "$connector/status" >/dev/null
+hotplug
+sleep 2
+hyprctl monitors | grep -E '^Monitor|@'

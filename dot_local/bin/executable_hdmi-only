@@ -1,0 +1,10 @@
+#!/bin/bash
+# Toggle DP-1 off so HDMI-A-1 is the only screen.
+# Reloading restores DP-1 from monitors.lua.
+set -euo pipefail
+
+if hyprctl monitors -j | jq -e '.[] | select(.name == "DP-1")' >/dev/null; then
+  hyprctl eval 'hl.monitor({ output = "DP-1", disabled = true })' >/dev/null
+else
+  hyprctl reload >/dev/null
+fi

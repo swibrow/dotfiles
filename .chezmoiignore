@@ -65,6 +65,8 @@ Library/LaunchAgents/**
 {{ if ne .profile "arch" }}
 .config/hypr/**
 .config/omarchy/**
+.local/bin/hdmi-resync
+.local/bin/hdmi-only
 .config/sunshine/**
 {{ end }}
 
