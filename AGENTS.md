@@ -7,7 +7,7 @@ This file provides guidance to AI coding agents when working with code in this r
 This is a personal dotfiles repository containing configuration files and utilities for a macOS development environment. The repository uses [chezmoi](https://www.chezmoi.io/) for dotfile management and includes configurations for:
 
 - Terminal: Ghostty, Tmux, Starship prompt
-- Shell: Zsh (no plugin manager — autosuggestions and syntax highlighting from Homebrew)
+- Shell: Zsh (no plugin manager; autosuggestions and syntax highlighting from Homebrew)
 - Editor: Neovim (LazyVim)
 - Development tools: Git, K9s, Mise, Bat
 - Window management: Aerospace
@@ -54,7 +54,7 @@ AWS profile switching uses the `af` shell function (AWS SSO via the native CLI),
 
 ## Private Layer
 
-This repo is public. Two things must not land here: secret env values, and strings naming the employer, its GitHub orgs, its domains, or the work email inside absolute paths. The current list of those strings is `work_orgs` plus `private_strings` in `~/.config/dotfiles-private/work.zsh` — check a change against it before committing. Everything else — tool config, aliases, completions — stays public even if it is only useful at work.
+This repo is public. Two things must not land here: secret env values, and strings naming the employer, its GitHub orgs, its domains, or the work email inside absolute paths. The current list of those strings is `work_orgs` plus `private_strings` in `~/.config/dotfiles-private/work.zsh`: check a change against it before committing. Everything else (tool config, aliases, completions) stays public even if it is only useful at work.
 
 The excluded content lives in a private repo cloned to `~/.config/dotfiles-private` by `.chezmoiexternal.yaml`: `mise.toml` (age-encrypted secrets, symlinked into `~/.config/mise/conf.d/`), `work.zsh` (`work_orgs`, `GH_DEFAULT_ORG`, `private_strings`; sourced by `.zshrc`, `browser-open` and the pre-push hook), `finicky-work.js` (inlined by `dot_finicky.js.tmpl`), `claude_work/CLAUDE.md` and `claude_work/settings.json` (symlinked into `~/.claude_work/`), `Brewfile`. Public config must degrade gracefully when it is absent. Use `$HOME` or `{{ .chezmoi.homeDir }}` rather than absolute `/Users/...` paths.
 
@@ -67,7 +67,7 @@ The excluded content lives in a private repo cloned to `~/.config/dotfiles-priva
 
 ## Architecture Notes
 
-- Uses chezmoi for dotfile management — source files use `dot_` prefix conventions
+- Uses chezmoi for dotfile management; source files use `dot_` prefix conventions
 - `dot_*` directories/files map to `.*` in home directory
 - `executable_*` prefix ensures files are set executable on apply
 - `private_*` prefix sets `0600` permissions
@@ -75,7 +75,7 @@ The excluded content lives in a private repo cloned to `~/.config/dotfiles-priva
 - `.chezmoiscripts/` contains run scripts (Homebrew install, brew bundle, etc.)
 - omarchy (the `arch` profile, a KubeVirt desktop VM in home-ops): `omarchy/` holds the hand-tuned `monitors.lua`, `hyprland.lua` (tiles the Battle.net launcher omarchy floats), `shell.json` (idle lock pushed out to ~23 days, since `0` locks immediately), `sunshine.conf` and `apps.json` (Moonlight app list, incl. Battle.net), deployed as symlinks so omarchy's and Sunshine's own UIs write into the repo. `run_onchange_after_08-omarchy-sunshine.sh.tmpl` replaces omarchy's Sunshine, built without CUDA, with LizardByte's release and pins it with `IgnorePkg`; bump `version` there to upgrade
 - `.chezmoiexternal.yaml` manages external dependencies (TPM for tmux)
-- `.chezmoi.yaml.tmpl` prompts for user-specific data (email, GPG key) and resolves the active machine `profile` (`osx` on macOS, always; prompted on other OSes, defaulting to `arch` on Arch Linux and derivatives such as omarchy and `linux-dev` elsewhere; `arch` installs no Homebrew). `.profile` gates which packages (Brewfile vs Brewfile.macos) and macOS-only app configs get installed — see `.chezmoiignore`
+- `.chezmoi.yaml.tmpl` prompts for user-specific data (email, GPG key) and resolves the active machine `profile` (`osx` on macOS, always; prompted on other OSes, defaulting to `arch` on Arch Linux and derivatives such as omarchy and `linux-dev` elsewhere; `arch` installs no Homebrew). `.profile` gates which packages (Brewfile vs Brewfile.macos) and macOS-only app configs get installed (see `.chezmoiignore`)
 - Secrets stored in macOS login keychain (service=`env`, account=VAR_NAME); managed via `keychain-secret` helper and read by mise `exec()` with `cache_key`. Alternatively age-encrypted inline in the mise config via `mise-secret-set` / `mise-secret-rm` (key at `~/.config/mise/age.txt`, not chezmoi-managed)
 - AWS credentials managed via AWS SSO (`aws sso login`); profile switching via the `af` function
 - Terraform backend uses account-specific S3 bucket naming (`tf-state-{account-id}`)

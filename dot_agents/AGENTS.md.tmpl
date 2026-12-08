@@ -8,13 +8,8 @@ projects. Project-level AGENTS.md / CLAUDE.md files take precedence over this fi
 - Be concise. Skip preamble and don't over-explain.
 - If a request is ambiguous, present the interpretations instead of picking one silently.
 - Don't state versions, API shapes, or flags from memory; verify against docs or the code itself.
-- Only cite URLs actually fetched in the current session.
 - Don't provide time estimates.
 - Never use em dashes in prose. Use a hyphen (-), semicolon (;), or colon (:) instead.
-- Follow the conventions already in the repo (file extensions, formatting, naming, structure) over personal defaults.
-- Comments explain non-obvious constraints only, not what the code does. Prefer clear names and structure over explanatory comments.
-- Reversible actions that follow from the request: just do them and say so. Stop and ask only for destructive or hard-to-undo actions, or a genuine change of scope.
-- After a code change, verify it by actually running the code or its tests; don't claim it works untested.
 - Never edit secrets or ignored files (`*.key`, `*.crt`, `.private/`, anything gitignored).
 
 ## Code Discipline
@@ -22,19 +17,10 @@ projects. Project-level AGENTS.md / CLAUDE.md files take precedence over this fi
 - Write the minimum code that solves the problem: no speculative abstractions, no unrequested configurability, no error handling for impossible cases.
 - Touch only what the request requires. Don't refactor or "improve" adjacent code.
 - Remove imports, variables, and functions that your change orphaned. Leave pre-existing dead code alone; mention it instead.
-- Every changed line should trace back to the request.
 
 ## Agent configuration
 
-Use a tool-agnostic layout so config works across all AI tooling. `AGENTS.md` is the default and the source of truth for instructions. Claude Code reads it natively (2.1.277+), as Codex and the others already did, so a repo needs no `CLAUDE.md` at all.
-
-Add a `CLAUDE.md` only when there are Claude-specific instructions worth keeping out of the shared file. Claude Code's default `instructionFiles` mode is `claude-md-or-agents-md`: where both files sit in one directory it loads `CLAUDE.md` and skips `AGENTS.md`. So that file is a real file (no symlinks) whose first line imports the shared one, with the extras below it, and never a copy of instructions that already live in `AGENTS.md`:
-
-```markdown
-@AGENTS.md
-```
-
-`.claude/` is a real directory for skills/commands/settings; Claude Code has no import mechanism for directories, so there is no `.agents/` directory at repo level. Globally, `~/.agents/AGENTS.md` remains canonical, with `~/.claude/CLAUDE.md` / `~/.codex/AGENTS.md` symlinked to it: Claude Code reads neither `~/.agents/` nor a global `AGENTS.md`, so the symlink is what puts this file in front of it.
+`AGENTS.md` is the source of truth for instructions; a repo needs no `CLAUDE.md`. Add one only for Claude-specific extras: a real file (not a symlink) whose first line is `@AGENTS.md`, never a copy of what `AGENTS.md` already says. Globally, `~/.agents/AGENTS.md` is canonical and `~/.claude/CLAUDE.md` / `~/.codex/AGENTS.md` are symlinks to it.
 
 ## Environment
 
@@ -42,7 +28,7 @@ Add a `CLAUDE.md` only when there are Claude-specific instructions worth keeping
 - Prefer symlinks over copies when bringing config under chezmoi: keep the real file in the source dir (or in the private layer if it holds work details) and deploy it with a `symlink_` entry, so changes an app writes itself land in the repo instead of drifting.
 - That dotfiles repo is **public**. Two things must never land in it: secret env values, and strings naming the employer, its GitHub orgs, its domains, or the work email inside absolute paths. Use `$HOME` or `{{ "{{ .chezmoi.homeDir }}" }}` rather than absolute `/Users/...` paths.
 - Those excluded bits live in a **private layer**: a separate git repo cloned to `~/.config/dotfiles-private` by `.chezmoiexternal.yaml`. Public config reads it but must degrade gracefully when it is absent. Its current org-name list is in `~/.config/dotfiles-private/work.zsh`; check a change against that file before committing to the public repo.
-- The private layer is a plain git repo, not chezmoi-managed files, so `chezmoi diff`/`status` say nothing about it and changes there need their own commit and push. After changing anything in it, summarise the change and ask for approval; once approved, commit and push straight away. This is the one exception to the "never commit or push unless asked" rule under Git:
+- The private layer is a plain git repo, not chezmoi-managed files, so `chezmoi diff`/`status` say nothing about it and changes there need their own commit and push. After changing anything in it, summarise the change and ask for approval; once approved, commit and push straight away. This is an exception to not committing or pushing unless asked:
   ```shell
   git -C ~/.config/dotfiles-private add -A
   git -C ~/.config/dotfiles-private commit -s -m "..."
@@ -54,6 +40,8 @@ Add a `CLAUDE.md` only when there are Claude-specific instructions worth keeping
 
 ## Preferred Tools
 
+In shell commands (the built-in search and file tools already cover these otherwise):
+
 - Search: `rg` (ripgrep) instead of `grep`.
 - Find: `fd` instead of `find`.
 - List: `eza` instead of `ls`.
@@ -61,15 +49,10 @@ Add a `CLAUDE.md` only when there are Claude-specific instructions worth keeping
 
 ## Git
 
-- Never `git commit`, `git push`, or open a PR unless asked.
 - Sign off commits (`git commit -s`).
-- Use Conventional Commits: `type(scope): summary` (types: feat, fix, chore, ci, docs, refactor, perf, test, build, style, revert).
+- Use Conventional Commits.
 - Do not mention Claude, Codex, or AI in commit messages, PR descriptions, or code comments. No "Generated with" trailers.
 - Prefer `--force-with-lease` over `--force` when force-pushing.
-
-## Versioning
-
-This module is versioned with Semantic Versioning via semantic-release and Conventional Commits. See the [Versioning and Releases](README.md#versioning-and-releases) section of the README for the rules. Note in particular that a Kubernetes minor version update requires a MAJOR release of the module.
 
 <!-- newsagent:begin -->
 @{{ .chezmoi.homeDir }}/.newsagent/standards/bug-feature-tracker.md
