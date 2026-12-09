@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$PATH"
+
+# The pre-push hook blocks secrets and private-layer strings from this public repo.
+cd {{ .chezmoi.sourceDir | quote }}
+mise exec -- pre-commit install

@@ -54,9 +54,16 @@ AWS profile switching uses the `af` shell function (AWS SSO via the native CLI),
 
 ## Private Layer
 
-This repo is public. Two things must not land here: secret env values, and strings naming the employer, its GitHub orgs, its domains, or the work email inside absolute paths. The current list of those strings is in `~/.config/dotfiles-private/work.zsh` — check a change against it before committing. Everything else — tool config, aliases, completions — stays public even if it is only useful at work.
+This repo is public. Two things must not land here: secret env values, and strings naming the employer, its GitHub orgs, its domains, or the work email inside absolute paths. The current list of those strings is `work_orgs` plus `private_strings` in `~/.config/dotfiles-private/work.zsh` — check a change against it before committing. Everything else — tool config, aliases, completions — stays public even if it is only useful at work.
 
-The excluded content lives in a private repo cloned to `~/.config/dotfiles-private` by `.chezmoiexternal.yaml`: `mise.toml` (age-encrypted secrets, symlinked into `~/.config/mise/conf.d/`), `work.zsh` (`work_orgs`, `GH_DEFAULT_ORG`; sourced by `.zshrc` and `browser-open`), `finicky-work.js` (inlined by `dot_finicky.js.tmpl`), `claude_work/CLAUDE.md` and `claude_work/settings.json` (symlinked into `~/.claude_work/`), `Brewfile`. Public config must degrade gracefully when it is absent. Use `$HOME` or `{{ .chezmoi.homeDir }}` rather than absolute `/Users/...` paths.
+The excluded content lives in a private repo cloned to `~/.config/dotfiles-private` by `.chezmoiexternal.yaml`: `mise.toml` (age-encrypted secrets, symlinked into `~/.config/mise/conf.d/`), `work.zsh` (`work_orgs`, `GH_DEFAULT_ORG`, `private_strings`; sourced by `.zshrc`, `browser-open` and the pre-push hook), `finicky-work.js` (inlined by `dot_finicky.js.tmpl`), `claude_work/CLAUDE.md` and `claude_work/settings.json` (symlinked into `~/.claude_work/`), `Brewfile`. Public config must degrade gracefully when it is absent. Use `$HOME` or `{{ .chezmoi.homeDir }}` rather than absolute `/Users/...` paths.
+
+## Git
+
+- Committing and pushing straight to `main` is pre-approved in this repo: no need to ask or open a PR.
+- The `pre-push` hook (`.githooks/check-push`, wired through `.pre-commit-config.yaml`) runs trufflehog over the pushed commits and rejects any added line containing a `work.zsh` private string. Never bypass it with `--no-verify`; if it fires, fix or drop the offending commit before pushing again.
+- A fresh clone needs `pre-commit install` for the hook to run; `run_once_after_09-install-git-hooks.sh.tmpl` does that for the chezmoi clone.
+- Write GitHub issue and PR numbers as clickable links, e.g. [#12](https://github.com/swibrow/dotfiles/pull/12), never a bare `#12`.
 
 ## Architecture Notes
 

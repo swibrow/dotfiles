@@ -1,0 +1,43 @@
+#!/usr/bin/env zsh
+# pre-push gate for this public repo: blocks secrets (trufflehog) and
+# private-layer strings (work_orgs + private_strings from work.zsh).
+set -euo pipefail
+
+zero=0000000000000000000000000000000000000000
+to="${PRE_COMMIT_TO_REF:-HEAD}"
+from="${PRE_COMMIT_FROM_REF:-}"
+if [[ -z "$from" || "$from" == "$zero" ]]; then
+  from="$(git merge-base origin/main "$to")"
+fi
+
+failed=0
+
+if ! command -v trufflehog >/dev/null; then
+  echo "check-push: trufflehog not found (mise install)" >&2
+  exit 1
+fi
+if ! trufflehog git "file://$PWD" --since-commit "$from" --branch "$to" \
+  --results=verified,unknown,unverified --fail --no-update; then
+  echo "check-push: trufflehog found possible secrets in $from..$to" >&2
+  failed=1
+fi
+
+work_orgs=() private_strings=()
+work="$HOME/.config/dotfiles-private/work.zsh"
+if [[ -r "$work" ]]; then
+  source "$work"
+else
+  echo "check-push: $work missing, skipping private string check" >&2
+fi
+
+patterns=("${work_orgs[@]}" "${private_strings[@]}")
+if (( ${#patterns} )); then
+  args=()
+  for p in "${patterns[@]}"; do args+=(-e "$p"); done
+  if git diff "$from" "$to" | rg '^\+' | rg -v '^\+\+\+ ' | rg -i -F "${args[@]}"; then
+    echo "check-push: private-layer strings above are in $from..$to" >&2
+    failed=1
+  fi
+fi
+
+exit $failed

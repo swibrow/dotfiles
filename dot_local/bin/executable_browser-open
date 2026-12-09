@@ -12,9 +12,12 @@ work_orgs=()
 
 cwd="$(pwd)"
 profile="personal"
+datadog_re='://([^/]*\.)?(datadoghq\.(com|eu)|datadog\.com)(/|$)'
 
 if [[ "$url" =~ (signin\.aws\.amazon\.com|console\.aws\.amazon\.com|awsapps\.com/start|sso\..*\.amazonaws\.com) ]]; then
   profile="aws"
+elif [[ "$url" =~ $datadog_re ]]; then
+  profile="work"
 else
   for d in "${work_orgs[@]}"; do
     if [[ "$cwd" == *"/dev/${d}"* ]]; then
