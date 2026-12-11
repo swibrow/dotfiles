@@ -97,6 +97,7 @@ k6 = "latest"
 "pipx:pgcli" = "latest"
 "github:achristmascarl/rainfrog" = "latest"
 etcd = "latest"
+"pipx:dbt-core" = { version = "1.11.2", uvx_args = "--with dbt-athena==1.10.0", python = "3.12" }
 
 # cloud & IaC
 awscli = "latest"
