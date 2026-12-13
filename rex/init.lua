@@ -63,6 +63,87 @@ rex.action{ name = "urls", title = "Open URLs from the current pane",
 rex.action{ name = "rename_session", title = "Rename session (default: cwd basename)",
   run = popup(0.6, 0.2, function(ctx) return { "rex-rename-session", ctx.session_id, cwd() } end) }
 
+local terminal = "com.superlogical.terminal"
+local state_rank = { blocked = 1, error = 2, done = 3, working = 4 }
+local state_icon = { blocked = "⏸", error = "✗", done = "✓", working = "…" }
+
+local function agents()
+  local found = {}
+  local sessions = rex.call("session.list") or {}
+  for _, s in ipairs(sessions.sessions or {}) do
+    local listed = rex.call("session.list_blocks", { session_id = s.session_id }) or {}
+    for _, b in ipairs(listed.blocks or {}) do
+      if b.creator_name == terminal and b.placement == "placed" then
+        local status = rex.block.call(terminal, "program_status", { block_id = b.block_id }) or {}
+        local rec = (status.records or {})[1]
+        if rec then
+          found[#found + 1] = {
+            session_id = s.session_id,
+            session = s.label or s.session_id,
+            block_id = b.block_id,
+            label = b.label,
+            app = rec.effective_app or rec.app,
+            state = rec.state,
+            msg = rec.msg,
+            updated_at = rec.updated_at or "",
+          }
+        end
+      end
+    end
+  end
+  table.sort(found, function(a, b)
+    local ra, rb = state_rank[a.state] or 9, state_rank[b.state] or 9
+    if ra ~= rb then return ra < rb end
+    return a.updated_at < b.updated_at
+  end)
+  return found
+end
+
+local function focus_agent(a)
+  rex.client.queue("session.select", { session_id = a.session_id })
+  rex.call("session.focus_block", { session_id = a.session_id, block_id = a.block_id })
+end
+
+rex.action{ name = "agents", title = "Agents: pick one across all sessions", run = function()
+  local list = agents()
+  if #list == 0 then return end
+  local items, by_id = {}, {}
+  for _, a in ipairs(list) do
+    by_id[a.block_id] = a
+    items[#items + 1] = {
+      id = a.block_id,
+      title = string.format("%s %s · %s · %s", state_icon[a.state] or "·", a.session, a.label or "", a.app or ""),
+      subtitle = a.msg,
+    }
+  end
+  local picked = rex.ui.pick{ title = "Agents", items = items }
+  if picked and by_id[picked] then focus_agent(by_id[picked]) end
+end }
+
+rex.action{ name = "next_agent", title = "Agents: jump to the next one waiting on you", run = function(ctx)
+  for _, a in ipairs(agents()) do
+    if a.block_id ~= ctx.block_id and (state_rank[a.state] or 9) <= state_rank.done then
+      return focus_agent(a)
+    end
+  end
+end }
+
+rex.action{ name = "claude_tab", title = "Claude in a new named tab", run = function(ctx)
+  local name = rex.ui.input{ title = "Agent tab name", placeholder = "claude" }
+  if name == nil then return end
+  rex.session.new_window{
+    session_id = ctx.session_id,
+    window_label = name ~= "" and name or "claude",
+    layout = rex.layout.block{ flavor = shell, options = { command = { "mise", "exec", "--", "claude" }, cwd = cwd() } },
+  }
+end }
+
+rex.bind("ctrl+space>a", "agents")
+rex.bind("ctrl+space>tab", "next_agent")
+rex.bind("cmd+]", "next_agent")
+rex.bind("ctrl+space>shift+a", "claude_tab")
+rex.bind("ctrl+space>b", "client.sidebar.activity.toggle")
+
 rex.bind("ctrl+space>r", "client.config.reload")
 rex.bind("ctrl+space>ctrl+space", "pane.send_key", { key = "ctrl+space" })
 rex.bind("ctrl+space>shift+-", "pane.split", { direction = "down" })
