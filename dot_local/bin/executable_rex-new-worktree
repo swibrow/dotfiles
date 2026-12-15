@@ -14,8 +14,8 @@ fi
 # worktrees stay siblings of the repo rather than chaining <repo>.a.b
 repo="${common:h}"
 
-branch=""
-vared -p 'new worktree branch: ' branch
+branch=${2:-}
+[[ -n "$branch" ]] || vared -p 'new worktree branch: ' branch
 [[ -n "$branch" ]] || exit 0
 
 target="${repo}.${branch//\//-}"

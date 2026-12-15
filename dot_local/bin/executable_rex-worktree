@@ -1,0 +1,58 @@
+#!/usr/bin/env zsh
+# fzf over the current repo's worktrees. Selecting one switches to its Rex
+# session (matched by basename label, as rex-open-session sets it) or starts
+# one; a query with no match becomes a new worktree for that branch.
+source "$HOME/.zprofile"
+
+cwd=${1:-$PWD}
+
+if ! common=$(git -C "$cwd" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+  print -u2 -- "not inside a git work tree: $cwd"
+  read -rs -k1
+  exit 1
+fi
+repo="${common:h}"
+
+typeset -A sessions
+rex ls --json | jq -r '.sessions[] | [.label, .session_id] | @tsv' \
+  | while IFS=$'\t' read -r label id; do sessions[$label]=$id; done
+
+list_lines() {
+  local wt branch
+  git -C "$repo" worktree list --porcelain | while read -r key value; do
+    case $key in
+      worktree) wt=$value; branch="(detached)" ;;
+      branch) branch=${value#refs/heads/} ;;
+      "")
+        if (( ${+sessions[${wt:t}]} )); then
+          printf '%s\t\e[32m●\e[0m %s  \e[2m%s\e[0m (open)\n' "$wt" "$branch" "${wt/#$HOME/~}"
+        else
+          printf '%s\t\e[36m▸\e[0m %s  \e[2m%s\e[0m\n' "$wt" "$branch" "${wt/#$HOME/~}"
+        fi ;;
+    esac
+  done
+}
+
+result=$(list_lines | fzf \
+  --print-query \
+  --ansi --delimiter '\t' --with-nth 2 \
+  --border-label " worktrees: ${repo:t} " --prompt '> ' \
+  --header 'enter: switch to / open worktree · query with no match: new worktree for that branch' \
+  --preview 'git -C {1} -c color.status=always status -sb; echo; git -C {1} log --oneline --color=always -15' \
+  --preview-window 'right:55%')
+
+query=$(printf '%s\n' "$result" | sed -n 1p)
+selected=$(printf '%s\n' "$result" | sed -n 2p | cut -f1)
+
+if [[ -z "$selected" ]]; then
+  [[ -n "$query" ]] && exec rex-new-worktree "$repo" "$query"
+  exit 0
+fi
+
+if (( ${+sessions[${selected:t}]} )); then
+  rex do session.select session_id="${sessions[${selected:t}]}" \
+    || { print -u2 'turn on Remote Control in Rex Settings > General to switch sessions from here'; read -rs -k1; exit 1; }
+  exit 0
+fi
+
+exec rex-open-session "$selected"
