@@ -57,7 +57,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "hops={{ .chezmoi.homeDir }}/dev/swibrow/hops/bin/hops; [ ! -x \"$hops\" ] || \"$hops\" update --auto"
+            "command": "[ ! -x {{ .chezmoi.homeDir }}/dev/swibrow/hops/bin/hops ] || {{ .chezmoi.homeDir }}/dev/swibrow/hops/bin/hops update --auto"
           }
         ]
       }
