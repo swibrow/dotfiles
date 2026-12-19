@@ -1,10 +1,30 @@
 #!/bin/bash
 # Mirror the WoW addons on the omarchy VM to this Mac. Addons that are not on
-# the VM are removed here. Extra arguments go to rsync, e.g. --dry-run.
+# the VM are removed here. --profiles (first argument) also copies addon
+# settings for every character. Other arguments go to rsync, e.g. --dry-run.
 set -euo pipefail
 
-src='Games/battlenet/drive_c/Program\ Files\ \(x86\)/World\ of\ Warcraft/_forever_/Interface/AddOns/'
-dest='/Applications/World of Warcraft/_forever_/Interface/AddOns/'
+src='omarchy:Games/battlenet/drive_c/Program\ Files\ \(x86\)/World\ of\ Warcraft/_forever_'
+dest='/Applications/World of Warcraft/_forever_'
+
+profiles=
+if [[ "${1:-}" == --profiles ]]; then
+  profiles=1
+  shift
+  # The game rewrites its settings on logout, undoing the copy.
+  if pgrep -qf "$dest/World of Warcraft.app/Contents/MacOS/"; then
+    echo "Quit WoW on this Mac first." >&2
+    exit 1
+  fi
+fi
 
 # No -l: symlinks to addon projects on the VM are skipped.
-rsync -rtz --delete --exclude .git --stats "$@" "omarchy:$src" "$dest"
+rsync -rtz --delete --exclude .git --stats "$@" "$src/Interface/AddOns/" "$dest/Interface/AddOns/"
+
+if [[ -n "$profiles" ]]; then
+  rsync -a --delete "$@" "$dest/WTF/" "$dest/WTF.bak/"
+  # Macros, keybindings and UI layout (*-cache files) sync through Blizzard.
+  rsync -rtzm --stats --exclude '*.bak' --include '*/' --include 'SavedVariables/*' \
+    --include AddOns.txt --include layout-local.txt --exclude '*' \
+    "$@" "$src/WTF/Account/" "$dest/WTF/Account/"
+fi

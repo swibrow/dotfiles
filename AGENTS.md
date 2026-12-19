@@ -36,7 +36,7 @@ sh -c "$(curl -fsSL get.chezmoi.io)" -- init --apply swibrow
 - `aws-rds-connect` - interactive RDS connection via Secrets Manager (shares `aws-common.sh`)
 - `kubelog` - interactive kubectl log tailer
 - `keychain-secret` - macOS keychain secret helper
-- `wow-addons-sync` - mirror WoW addons from the omarchy VM to the Mac (one-way, deletes extras; `--dry-run` to preview)
+- `wow-addons-sync` - mirror WoW addons from the omarchy VM to the Mac (one-way, deletes extras; `--dry-run` to preview); `--profiles` also copies addon settings, backing up the Mac's to `WTF.bak`
 - `mise-secret-set`, `mise-secret-rm`, `mise-secrets-rekey` - age-encrypted secrets in the private mise config; `mise-secrets-scrub` deletes lines with leaked token prefixes from local files
 - `claude-work`, `claude-tmux-mark` - Claude Code helpers
 
