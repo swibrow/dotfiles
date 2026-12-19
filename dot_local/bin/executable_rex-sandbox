@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Runs this Rex session inside an agent-sandbox pod: claims one from the claude
-# warm pool (home-ops herdr-sandbox/claude), execs the session script and
+# warm pool (home-ops rex-sandbox/claude), execs the session script and
 # deletes the claim when claude exits or the session is closed. The claim is
 # named after the Rex session, so a session Rex restores reattaches to it.
 set -euo pipefail
 
-ns=herdr-sandbox
+ns=rex-sandbox
 pool=claude
 ttl_hours=12
 
