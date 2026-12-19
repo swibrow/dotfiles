@@ -1,0 +1,10 @@
+#!/bin/bash
+# Mirror the WoW addons on the omarchy VM to this Mac. Addons that are not on
+# the VM are removed here. Extra arguments go to rsync, e.g. --dry-run.
+set -euo pipefail
+
+src='Games/battlenet/drive_c/Program\ Files\ \(x86\)/World\ of\ Warcraft/_forever_/Interface/AddOns/'
+dest='/Applications/World of Warcraft/_forever_/Interface/AddOns/'
+
+# No -l: symlinks to addon projects on the VM are skipped.
+rsync -rtz --delete --exclude .git --stats "$@" "omarchy:$src" "$dest"

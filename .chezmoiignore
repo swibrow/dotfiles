@@ -57,6 +57,7 @@ site/**
 .finicky.js
 Library/LaunchAgents/**
 .local/bin/keychain-secret
+.local/bin/wow-addons-sync
 .local/bin/keyfreq.swift
 .local/bin/rex
 {{ end }}
