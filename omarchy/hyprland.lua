@@ -28,6 +28,11 @@ require("default.hypr.toggles")
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
 
+-- Virtual display for Sunshine, so streaming works with the real monitor off.
+-- The gap to the real monitor keeps the mouse from wandering onto it.
+hl.monitor({ output = "sunshine", mode = "2560x1440@120", position = "20000x0", scale = 1 })
+o.launch_on_start("hyprctl output create headless sunshine")
+
 -- omarchy floats the Battle.net launcher, which keeps it above every tiled
 -- window on its workspace.
 o.window({ class = "^steam_app_battlenet$", title = "^Battle\\.net$" }, { tile = true })
