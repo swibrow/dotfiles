@@ -1,0 +1,13 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "pitower": {
+      "baseUrl": "https://llm.wibrow.dev/v1",
+      "api": "openai-completions",
+      "apiKey": "$AGENTGATEWAY_API_KEY",
+      "models": [
+        { "id": "qwen4-35b-uncensored-local", "contextWindow": 262144 }
+      ]
+    }
+  }
+}
