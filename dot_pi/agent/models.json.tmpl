@@ -1,9 +1,10 @@
+{{- /* Sandbox pods cannot reach llm.wibrow.dev: their network policy blocks the gateway behind it. */ -}}
 {
   "$schema": "https://pi.dev/schemas/models.schema.json",
   "providers": {
     "pitower": {
       "name": "Pitower",
-      "baseUrl": "https://llm.wibrow.dev/v1",
+      "baseUrl": "{{ if env "KUBERNETES_SERVICE_HOST" }}http://agentgateway.ai.svc.cluster.local/v1{{ else }}https://llm.wibrow.dev/v1{{ end }}",
       "api": "openai-completions",
       "apiKey": "$LLM_API_KEY",
       "compat": {
