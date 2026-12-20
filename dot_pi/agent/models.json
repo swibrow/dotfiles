@@ -2,11 +2,43 @@
   "$schema": "https://pi.dev/schemas/models.schema.json",
   "providers": {
     "pitower": {
+      "name": "Pitower",
       "baseUrl": "https://llm.wibrow.dev/v1",
       "api": "openai-completions",
-      "apiKey": "$AGENTGATEWAY_API_KEY",
+      "apiKey": "$LLM_API_KEY",
+      "compat": {
+        "supportsStore": false,
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "maxTokensField": "max_tokens",
+        "thinkingFormat": "qwen-chat-template"
+      },
       "models": [
-        { "id": "qwen4-35b-uncensored-local", "contextWindow": 262144 }
+        {
+          "id": "qwen4-35b-uncensored-local",
+          "name": "Qwen4 35B Uncensored",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 262144,
+          "maxTokens": 32768,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "thinkingLevelMap": {
+            "off": "off",
+            "minimal": null,
+            "low": null,
+            "medium": "medium",
+            "high": null,
+            "xhigh": null
+          }
+        }
       ]
     }
   }
