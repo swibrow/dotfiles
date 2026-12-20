@@ -29,8 +29,12 @@ require("default.hypr.toggles")
 -- o.window("qemu", { workspace = "5" })
 
 -- Virtual display for Sunshine, so streaming works with the real monitor off.
--- The gap to the real monitor keeps the mouse from wandering onto it.
-hl.monitor({ output = "sunshine", mode = "2560x1440@120", position = "20000x0", scale = 1 })
+-- The real monitor mirrors it. It has no description while it is off, so it is
+-- matched by port as well.
+hl.monitor({ output = "sunshine", mode = "2560x1440@120", position = "0x0", scale = 1 })
+for _, output in ipairs({ "desc:GIGA-BYTE TECHNOLOGY CO. LTD. GO27Q24G 26162F001472", "HDMI-A-1" }) do
+  hl.monitor({ output = output, mode = "2560x1440@240", position = "auto", scale = 1, mirror = "sunshine" })
+end
 o.launch_on_start("hyprctl output create headless sunshine")
 
 -- omarchy floats the Battle.net launcher, which keeps it above every tiled
