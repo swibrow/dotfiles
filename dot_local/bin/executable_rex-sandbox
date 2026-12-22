@@ -88,8 +88,6 @@ while :; do
 
   case $code in
     0) delete_claim; exit 0 ;;
-    3) echo "detached; sandbox $claim kept until its TTL. Rerun rex-sandbox in this session to reattach."
-       read -rsn1; exit 0 ;;
   esac
   read -rp "session ended (exit $code). reconnect? [Y/n] " answer
   [[ $answer == [nN]* ]] && { delete_claim; exit 0; }
