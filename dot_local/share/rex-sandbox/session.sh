@@ -9,7 +9,8 @@ dir=/workspace/${repo#*/}
 config=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
 
 mkdir -p "$config"
-[[ -f $config/.claude.json ]] || printf '%s' '{"hasCompletedOnboarding":true,"theme":"dark"}' > "$config/.claude.json"
+[[ -f $config/.claude.json ]] || jq -n --arg dir "$dir" \
+  '{hasCompletedOnboarding: true, theme: "dark", projects: {($dir): {hasTrustDialogAccepted: true}}}' > "$config/.claude.json"
 
 if [[ ! -d $dir/.git ]]; then
   git clone "https://github.com/$repo.git" "$dir"
