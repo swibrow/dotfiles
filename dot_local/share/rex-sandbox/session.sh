@@ -14,7 +14,8 @@ mkdir -p "$config"
 
 if [[ ! -d $dir/.git ]]; then
   git clone "https://github.com/$repo.git" "$dir"
-  if [[ -n $ref ]] && ! git -C "$dir" checkout "$ref"; then
+  if [[ -n $ref ]] && ! git -C "$dir" checkout "$ref" >&2; then
+    [[ ${CLAUDE_ARGS:-} != -p ]] || exit 1
     echo "ref $ref not found on the remote; staying on the default branch"
     sleep 2
   fi
