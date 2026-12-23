@@ -3,6 +3,11 @@
 # warm pool (home-ops rex-sandbox/claude), execs the session script and
 # deletes the claim when claude exits or the session is closed. The claim is
 # named after the Rex session, so a session Rex restores reattaches to it.
+#
+# With --result it runs one prompt unattended in a pod of its own instead and
+# writes the answer to FILE, the contract of a Rexume result-file worker:
+#   rexume task start --key K --title T --result-file FILE -- \
+#     rex-sandbox --result FILE owner/repo[@ref] PROMPT
 set -euo pipefail
 
 ns=rex-sandbox
@@ -14,8 +19,19 @@ ttl_hours=12
 export KUBERNETES_SERVICE_HOST=kubernetes.default.svc KUBERNETES_SERVICE_PORT=443
 k() { kubectl -n "$ns" "$@"; }
 
-session=$(rex whoami --json | jq -er .session_id)
-claim="rex-${session#session:}"
+result=
+if [[ ${1:-} == --result ]]; then
+  [[ $# == 4 && $2 == /* && $3 == */* && -n $4 ]] \
+    || { echo "usage: rex-sandbox --result /abs/file owner/repo[@ref] PROMPT" >&2; exit 2; }
+  result=$2 target=$3 prompt=$4
+  ref=
+  [[ $target != *@* ]] || ref=${target#*@}
+  set -- "${target%%@*}" "$ref"
+  claim="rex-task-${REX_BLOCK#block:}"
+else
+  session=$(rex whoami --json | jq -er .session_id)
+  claim="rex-${session#session:}"
+fi
 
 # Same repo list as rex-sesh (cached by `just -g gh repo refresh`). A typed
 # owner/name with no match is taken as is.
@@ -63,7 +79,6 @@ YAML
   echo "claimed $ns/$claim for $repo${ref:+@$ref}"
 fi
 
-rex session rename "$session" "${repo#*/}" >/dev/null 2>&1 || true
 trap 'delete_claim; exit 129' HUP
 
 ready_pod() {
@@ -77,6 +92,17 @@ ready_pod() {
     | select(any(.status.conditions[]?; .type == "Ready" and .status == "True"))
     | .metadata.name) // empty'
 }
+
+if [[ -n $result ]]; then
+  trap delete_claim EXIT
+  trap 'exit 143' INT TERM
+  until pod=$(ready_pod) && [[ -n $pod ]]; do sleep 1; done
+  k exec -i "$pod" -c sandbox -- env CLAUDE_ARGS=-p bash -c "$(<"$HOME/.local/share/rex-sandbox/session.sh")" \
+    session.sh "$repo" "$ref" <<<"$prompt" | tee "$result"
+  exit
+fi
+
+rex session rename "$session" "${repo#*/}" >/dev/null 2>&1 || true
 
 while :; do
   printf 'waiting for sandbox pod...'
