@@ -61,6 +61,18 @@
           }
         ]
       }
+{{- if stat (joinPath .chezmoi.homeDir ".local/bin/rexume") }},
+      { "hooks": [{ "type": "command", "command": "rexume report claude", "timeout": 5 }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "rexume report claude", "timeout": 5 }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "rexume report claude", "timeout": 5 }] }
+    ],
+    "StopFailure": [
+      { "hooks": [{ "type": "command", "command": "rexume report claude", "timeout": 5 }] }
+{{- end }}
     ]
   },
   "statusLine": {
