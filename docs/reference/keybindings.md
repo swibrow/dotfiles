@@ -53,7 +53,7 @@ All keyboard shortcuts across the terminal environment.
 |---------|--------|
 | ++prefix+shift+i++ | Install tmux plugins (TPM) |
 
-## Aerospace (Modifier: ++alt++)
+## Spaceman (Modifier: ++alt++)
 
 ### Focus
 
@@ -63,37 +63,36 @@ All keyboard shortcuts across the terminal environment.
 | ++alt+j++ | Focus down |
 | ++alt+k++ | Focus up |
 | ++alt+l++ | Focus right |
+| ++alt+grave++ | Focus next window in the workspace |
+| ++alt+shift+grave++ | Focus previous window in the workspace |
 
 ### Move
 
 | Binding | Action |
 |---------|--------|
-| ++alt+shift+h++ | Move window left |
-| ++alt+shift+j++ | Move window down |
-| ++alt+shift+k++ | Move window up |
-| ++alt+shift+l++ | Move window right |
+| ++alt+shift+h++ | Move or nest tile left |
+| ++alt+shift+j++ | Move or nest tile down |
+| ++alt+shift+k++ | Move or nest tile up |
+| ++alt+shift+l++ | Move or nest tile right |
 
 ### Layout
 
 | Binding | Action |
 |---------|--------|
-| ++alt+slash++ | Toggle tiles / accordion |
-| ++alt+comma++ | Toggle accordion orientation |
-| ++alt+shift+minus++ | Decrease size |
-| ++alt+shift+equal++ | Increase size |
+| ++alt+slash++ | Toggle root split axis |
+| ++alt+minus++ | Shrink focused tile |
+| ++alt+equal++ | Grow focused tile |
+| ++alt+shift+f++ | Toggle Fullscreen Layout |
+| ++alt+shift+space++ | Float or tile focused window |
 
 ### Workspaces
 
-| Binding | Workspace |
-|---------|-----------|
-| ++alt+f++ | Terminal (Ghostty) |
-| ++alt+d++ | Editor (VS Code) |
-| ++alt+r++ | Browser |
-| ++alt+g++ | Zen Browser |
-| ++alt+1++ | Obsidian |
-| ++alt+3++ | Slack |
-| ++alt+m++ | Discord |
-| ++alt+tab++ | Workspace switcher |
+| Binding | Action |
+|---------|--------|
+| ++alt+1++ to ++alt+0++ | Switch to workspace 1-10 |
+| ++alt+shift+1++ to ++alt+shift+0++ | Move window to workspace 1-10 |
+| ++alt+tab++ | Previous workspace |
+| ++alt+shift+tab++ | Move workspace to the next display |
 
 ## Shell (Zsh)
 

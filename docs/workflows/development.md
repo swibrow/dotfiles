@@ -87,11 +87,7 @@ ghpr    # Open/create PR in GitHub
 
 Each project gets its own tmux window. The window name is auto-set to the directory basename.
 
-Workspaces in Aerospace assign apps to screens:
-
-- ++alt+f++ — Terminal (Ghostty)
-- ++alt+d++ — Editor (VS Code/Cursor)
-- ++alt+r++ — Browser
+[Spaceman](../tools/spaceman.md) tiles windows into workspaces: ++alt+1++ to ++alt+0++ switch, and adding ++shift++ moves the focused window.
 
 ## Cheat Sheets
 

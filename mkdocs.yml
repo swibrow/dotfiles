@@ -98,7 +98,7 @@ nav:
       - Neovim: tools/neovim.md
       - Starship Prompt: tools/starship.md
       - Ghostty: tools/ghostty.md
-      - Aerospace: tools/aerospace.md
+      - Spaceman: tools/spaceman.md
       - Git: tools/git.md
       - FZF & Search: tools/search.md
   - Cloud & Infrastructure:

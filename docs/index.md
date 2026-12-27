@@ -18,7 +18,7 @@ Personal macOS development environment managed with [chezmoi](https://www.chezmo
 
     ---
 
-    Tmux, Neovim (LazyVim), Ghostty, Starship prompt, Aerospace tiling, and more.
+    Tmux, Neovim (LazyVim), Ghostty, Starship prompt, Spaceman tiling, and more.
 
     [:octicons-arrow-right-24: Tool configs](tools/index.md)
 
@@ -65,7 +65,7 @@ Personal macOS development environment managed with [chezmoi](https://www.chezmo
 | Shell | Zsh |
 | Prompt | Starship |
 | Editor | Neovim (LazyVim) |
-| Window Manager | Aerospace |
+| Window Manager | Spaceman |
 | Dotfile Manager | Chezmoi |
 | Version Manager | Mise |
 | AI Assistant | Claude Code |
