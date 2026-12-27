@@ -1,7 +1,10 @@
 #!/usr/bin/env zsh
 # New worktree as a sibling of the repo (<repo>.<branch-slug>), opened as its
-# own Rex session.
+# own Rex session, or with --claude-tab as a tab of this one running Claude.
 source "$HOME/.zprofile"
+
+claude_tab=
+[[ ${1:-} == --claude-tab ]] && { claude_tab=1; shift; }
 
 cwd=${1:-$PWD}
 
@@ -26,5 +29,10 @@ if git -C "$repo" show-ref --verify --quiet "refs/heads/$branch" \
 else
   out=$(git -C "$repo" worktree add -b "$branch" "$target" 2>&1)
 fi || { print -u2 -- "$out"; read -rs -k1; exit 1; }
+
+if [[ -n "$claude_tab" ]]; then
+  rex window new "$branch" -c "$target" -- mise exec -- claude >/dev/null || { read -rs -k1; exit 1; }
+  exit 0
+fi
 
 exec rex-open-session "$target"

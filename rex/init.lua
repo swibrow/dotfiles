@@ -58,6 +58,8 @@ rex.action{ name = "sesh", title = "Jump to session / start one at a directory",
   run = popup(0.8, 0.7, function() return { "rex-sesh" } end) }
 rex.action{ name = "new_worktree", title = "New worktree as a sibling of the repo",
   run = popup(0.6, 0.2, function() return { "rex-new-worktree", cwd() } end) }
+rex.action{ name = "claude_worktree_tab", title = "Claude in a new worktree, in a new tab",
+  run = popup(0.6, 0.2, function() return { "rex-new-worktree", "--claude-tab", cwd() } end) }
 rex.action{ name = "worktrees", title = "Jump to a worktree of the repo / create one",
   run = popup(0.8, 0.7, function() return { "rex-worktree", cwd() } end) }
 rex.action{ name = "urls", title = "Open URLs from the current pane",
@@ -169,6 +171,7 @@ rex.bind("ctrl+space>shift+v", "claude_right")
 rex.bind("ctrl+space>shift+c", "claude_down")
 rex.bind("ctrl+space>s", "sesh")
 rex.bind("ctrl+space>shift+g", "new_worktree")
+rex.bind("ctrl+space>shift+w", "claude_worktree_tab")
 rex.bind("ctrl+space>g", "worktrees")
 rex.bind("ctrl+space>u", "urls")
 rex.bind("ctrl+space>.", "rename_session")
