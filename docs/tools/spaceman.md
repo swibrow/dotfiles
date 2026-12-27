@@ -51,3 +51,21 @@ spaceman config-check "$HOME/Library/Application Support/Spaceman/config.toml"
 | ++alt+shift+1++ to ++alt+shift+0++ | Move window to workspace 1-10 |
 | ++alt+tab++ | Previous workspace |
 | ++alt+shift+tab++ | Move workspace to the next display |
+
+## App Assignments
+
+Rules in `config.toml` open every window of these apps in a set workspace. Switch with ++alt++ + the workspace key, move a window there with ++alt+shift++ + the key.
+
+| App | Workspace |
+|-----|-----------|
+| Obsidian | 1 |
+| Slack | 3 |
+| VS Code, Zed | D |
+| Ghostty | F |
+| Zen Browser, Moonlight | G |
+| Discord | M |
+| Claude | Q |
+| Firefox, Chrome | R |
+| Spotify | Y |
+
+iPhone Simulator, OpenSuperWhisper, Ollama and Battle.net float. A newly added workspace letter gets its shortcut on the next Spaceman start.

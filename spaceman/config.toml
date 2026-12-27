@@ -18,3 +18,87 @@ right = 7
 [[rules]]
 bundle_id = "net.battle.app"
 action = "float"
+
+[[rules]]
+bundle_id = "com.mitchellh.ghostty"
+action = "route"
+workspace = "F"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.spotify.client"
+action = "route"
+workspace = "Y"
+windows = "all"
+
+[[rules]]
+bundle_id = "md.obsidian"
+action = "route"
+workspace = 1
+windows = "all"
+
+[[rules]]
+bundle_id = "com.tinyspeck.slackmacgap"
+action = "route"
+workspace = 3
+windows = "all"
+
+[[rules]]
+bundle_id = "com.hnc.Discord"
+action = "route"
+workspace = "M"
+windows = "all"
+
+[[rules]]
+bundle_id = "org.mozilla.firefox"
+action = "route"
+workspace = "R"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.google.Chrome"
+action = "route"
+workspace = "R"
+windows = "all"
+
+[[rules]]
+bundle_id = "app.zen-browser.zen"
+action = "route"
+workspace = "G"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.moonlight-stream.Moonlight"
+action = "route"
+workspace = "G"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.microsoft.VSCode"
+action = "route"
+workspace = "D"
+windows = "all"
+
+[[rules]]
+bundle_id = "dev.zed.Zed"
+action = "route"
+workspace = "D"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.anthropic.claudefordesktop"
+action = "route"
+workspace = "Q"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.iphonesimulator"
+action = "float"
+
+[[rules]]
+bundle_id = "ru.starmel.OpenSuperWhisper"
+action = "float"
+
+[[rules]]
+bundle_id = "com.electron.ollama"
+action = "float"
