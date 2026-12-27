@@ -61,7 +61,7 @@ Rules in `config.toml` open every window of these apps in a set workspace. Switc
 | Obsidian | 1 |
 | Slack | 3 |
 | VS Code, Zed | D |
-| Ghostty | F |
+| Rex | F |
 | Zen Browser, Moonlight | G |
 | Discord | M |
 | Claude | Q |

@@ -20,7 +20,7 @@ bundle_id = "net.battle.app"
 action = "float"
 
 [[rules]]
-bundle_id = "com.mitchellh.ghostty"
+bundle_id = "com.superlogical.rex"
 action = "route"
 workspace = "F"
 windows = "all"
