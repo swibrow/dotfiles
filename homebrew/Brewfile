@@ -32,8 +32,6 @@ brew "bash"
 brew "btop"
 # Freely available high-quality data compressor
 brew "bzip2"
-# Container runtimes on MacOS (and Linux) with minimal setup
-brew "colima"
 # GNU File, Shell, and Text utilities
 brew "coreutils"
 # TIFF library and utilities
