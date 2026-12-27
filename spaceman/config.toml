@@ -1,0 +1,20 @@
+# Spaceman configuration.
+version = 1
+
+[labs]
+command_tab = true
+swipe_scrub = true
+
+[settings]
+single_window_max_width = 1920
+
+[settings.gaps]
+inner = 7
+top = 7
+bottom = 7
+left = 7
+right = 7
+
+[[rules]]
+bundle_id = "net.battle.app"
+action = "float"

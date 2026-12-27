@@ -36,6 +36,10 @@ herdr-app/**
 # ~/.config/rex/init.lua is a symlink into rex/ so edits land in the repo.
 rex/**
 
+# Spaceman rewrites config.toml from its settings UI and `spaceman config set` -
+# the deployed file is a symlink into spaceman/ so those writes land in the repo.
+spaceman/**
+
 # Docs & CI
 docs/**
 mkdocs.yml
@@ -56,6 +60,7 @@ site/**
 .config/herdr-app/keys.json
 .finicky.js
 Library/LaunchAgents/**
+Library/Application Support/Spaceman/**
 .local/bin/keychain-secret
 .local/bin/wow-addons-sync
 .local/bin/keyfreq.swift

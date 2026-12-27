@@ -2,6 +2,7 @@
 # macOS. Installed only when .profile == "osx" — see
 # .chezmoiscripts/run_onchange_before_02-install-brewfile.sh.tmpl
 
+tap "anomalyco/tap", trusted: true
 tap "barutsrb/tap", "https://github.com/BarutSRB/homebrew-tap", trusted: true
 tap "jhlee0409/tap"
 tap "nikitabobko/tap", trusted: true
@@ -72,6 +73,8 @@ cask "obsidian"
 cask "oktadev/tap/okta"
 # Tiling window manager for macOS with Niri-inspired column-based layout
 cask "barutsrb/tap/omniwm", trusted: true
+# Tiling window manager with stable logical windows
+cask "anomalyco/tap/spaceman", trusted: true
 # Whisper dictation/transcription app
 cask "opensuperwhisper"
 # G-code generator for 3D printers

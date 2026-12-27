@@ -10,7 +10,7 @@ This is a personal dotfiles repository containing configuration files and utilit
 - Shell: Zsh (no plugin manager; autosuggestions and syntax highlighting from Homebrew)
 - Editor: Neovim (LazyVim)
 - Development tools: Git, K9s, Mise, Bat
-- Window management: Aerospace
+- Window management: Aerospace, Spaceman
 - Personal CLI tools and tmux popup scripts in `dot_local/bin/` (deployed to `~/.local/bin`)
 
 ## Key Commands
