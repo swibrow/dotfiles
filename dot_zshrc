@@ -8,7 +8,7 @@
 [[ -z "$HOMEBREW_PREFIX" ]] && export HOMEBREW_PREFIX="/opt/homebrew"
 
 # PATH
-export PATH="$HOMEBREW_PREFIX/bin:$HOMEBREW_PREFIX/sbin:$HOME/bin:${KREW_ROOT:-$HOME/.krew}/bin:$HOME/go/bin:$HOME/.local/bin:/usr/local/opt/ruby/bin:/opt/homebrew/opt/ruby/bin:$HOME/.tfenv/bin:/opt/homebrew/opt/mariadb-connector-c/bin:$HOME/.bun/bin:$PATH"
+export PATH="$HOMEBREW_PREFIX/bin:$HOMEBREW_PREFIX/sbin:$HOME/bin:${KREW_ROOT:-$HOME/.krew}/bin:$HOME/go/bin:$HOME/.cargo/bin:$HOME/.local/bin:/usr/local/opt/ruby/bin:/opt/homebrew/opt/ruby/bin:$HOME/.tfenv/bin:/opt/homebrew/opt/mariadb-connector-c/bin:$HOME/.bun/bin:$PATH"
 export MANPATH="$HOMEBREW_PREFIX/share/man:$MANPATH"
 export INFOPATH="$HOMEBREW_PREFIX/share/info:$INFOPATH"
 
@@ -80,7 +80,8 @@ _cached_eval fzf fzf --zsh
 _cached_eval atuin atuin init zsh --disable-up-arrow
 _cached_eval carapace carapace _carapace
 _cached_eval zoxide zoxide init zsh
-_cached_eval mise mise activate zsh
+# Not cached: mise's activation holds the PATH of when it ran, so a cached copy undoes later PATH changes (~20ms).
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
 _cached_eval wt wt config shell init zsh
 _cached_eval kubectl kubectl completion zsh
 _cached_eval helm helm completion zsh

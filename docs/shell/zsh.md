@@ -59,11 +59,12 @@ _cached_eval() {
 | Zoxide | `zoxide init zsh` |
 | Atuin | `atuin init zsh --disable-up-arrow` |
 | Carapace | `carapace _carapace` |
-| Mise | `mise activate zsh` |
 | Worktrunk | `wt config shell init zsh` |
 | kubectl | `kubectl completion zsh` |
 | Helm | `helm completion zsh` |
 | talosctl | `talosctl completion zsh` |
+
+`mise activate zsh` is evaluated on every start (~20ms), not cached: its output holds the PATH of the moment it ran, so a cached copy would undo later PATH changes.
 
 !!! tip "Regenerating cache"
     Delete `~/.cache/zsh/` to force all tools to regenerate their init scripts on next shell startup.
