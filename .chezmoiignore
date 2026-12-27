@@ -52,7 +52,6 @@ site/**
 
 # macOS-only (profile != osx)
 {{ if ne .profile "osx" }}
-.config/ghostty/**
 .config/homebrew/Brewfile.macos
 .config/sesh/**
 .config/karabiner/**

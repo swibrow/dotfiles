@@ -11,7 +11,7 @@ Single entry point for sesh session/directory picking:
 ```bash
 tmux-sesh connect    # Pick, then sesh connect (new/existing session) — Prefix + s
 tmux-sesh window     # Pick, open directories as new tmux windows — Prefix + f
-tmux-sesh start      # Attach to "main" if unattached, otherwise pick — Ghostty startup
+tmux-sesh start      # Attach to "main" if unattached, otherwise pick
 ```
 
 - Sources: zoxide history, tmux sessions, `~/dev` tree

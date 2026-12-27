@@ -42,8 +42,6 @@ cask "expo-orbit"
 cask "finicky"
 cask "font-hack-nerd-font"
 cask "font-meslo-lg-nerd-font"
-# Terminal emulator that uses platform-native UI and GPU acceleration
-cask "ghostty"
 # Free and open-source image editor
 cask "gimp"
 # UI for Kubernetes

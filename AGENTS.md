@@ -6,7 +6,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 This is a personal dotfiles repository containing configuration files and utilities for a macOS development environment. The repository uses [chezmoi](https://www.chezmoi.io/) for dotfile management and includes configurations for:
 
-- Terminal: Ghostty, Tmux, Starship prompt
+- Terminal: Rex, Tmux, Starship prompt
 - Shell: Zsh (no plugin manager; autosuggestions and syntax highlighting from Homebrew)
 - Editor: Neovim (LazyVim)
 - Development tools: Git, K9s, Mise, Bat

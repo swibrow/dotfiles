@@ -97,7 +97,7 @@ nav:
       - Tmux: tools/tmux.md
       - Neovim: tools/neovim.md
       - Starship Prompt: tools/starship.md
-      - Ghostty: tools/ghostty.md
+      - Rex: tools/rex.md
       - Spaceman: tools/spaceman.md
       - Git: tools/git.md
       - FZF & Search: tools/search.md

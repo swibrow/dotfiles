@@ -104,9 +104,15 @@ All keyboard shortcuts across the terminal environment.
 | ++ctrl+r++ | Atuin history search |
 | ++alt+c++ | FZF directory picker |
 
-## Ghostty
+## Rex
 
 | Binding | Action |
 |---------|--------|
-| ++cmd+shift+period++ | Toggle quick terminal |
-| ++shift+enter++ | Send literal newline |
+| ++ctrl+space++ then ++h++ / ++j++ / ++k++ / ++l++ | Focus pane left / down / up / right |
+| ++ctrl+space++ then ++s++ | Jump to a session or start one |
+| ++ctrl+space++ then ++g++ | Jump to a worktree or create one |
+| ++ctrl+space++ then ++shift+t++ | New tab |
+| ++ctrl+space++ then ++a++ | Pick an agent across all sessions |
+| ++ctrl+space++ then ++shift+v++ / ++shift+c++ | Claude in a split right / below |
+| ++ctrl+space++ then ++u++ | Open URLs from the current pane |
+| ++ctrl+space++ then ++r++ | Reload config |

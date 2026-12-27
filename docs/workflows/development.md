@@ -4,7 +4,7 @@
 
 ### 1. Open Terminal
 
-Ghostty launches and automatically attaches to (or creates) the `main` tmux session.
+Open [Rex](../tools/rex.md). To work in tmux, run `tmux-sesh start` to attach to (or create) the `main` session.
 
 ### 2. Navigate to Project
 

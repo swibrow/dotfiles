@@ -18,7 +18,7 @@ Personal macOS development environment managed with [chezmoi](https://www.chezmo
 
     ---
 
-    Tmux, Neovim (LazyVim), Ghostty, Starship prompt, Spaceman tiling, and more.
+    Tmux, Neovim (LazyVim), Rex, Starship prompt, Spaceman tiling, and more.
 
     [:octicons-arrow-right-24: Tool configs](tools/index.md)
 
@@ -60,7 +60,7 @@ Personal macOS development environment managed with [chezmoi](https://www.chezmo
 
 | Layer | Tool |
 |-------|------|
-| Terminal | Ghostty |
+| Terminal | Rex |
 | Multiplexer | Tmux |
 | Shell | Zsh |
 | Prompt | Starship |

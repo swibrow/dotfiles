@@ -138,9 +138,7 @@ For starting work on a new branch of a repo other than the one you're currently 
 
 ## Startup
 
-Ghostty launches with `tmux-sesh start` which:
+Run `tmux-sesh start` to enter tmux. It:
 
 1. Attaches to the `main` session if it exists and is unattached (creating it if needed)
 2. Otherwise → opens the sesh picker to connect to a session or directory
-
-This ensures you always land in tmux when opening Ghostty.
