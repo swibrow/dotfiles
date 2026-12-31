@@ -104,6 +104,7 @@ etcd = "latest"
 awscli = "latest"
 aws-sam-cli = "latest"
 "pipx:awscurl" = "latest"
+"pipx:ansible-core" = "latest"
 eksctl = "latest"
 "github:awslabs/eks-node-viewer" = { version = "latest", bin = "eks-node-viewer" }
 gcloud = "latest"
